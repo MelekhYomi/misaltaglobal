@@ -15,3 +15,6 @@ images/originals/commons/
 
 # dependencies (Vercel installs from package.json)
 node_modules/
+
+# harness/editor local config
+.claude/
