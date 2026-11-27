@@ -1132,39 +1132,67 @@ async function tradeCocoaPayDeposit() {
   } catch (err) { tradeCocoaStatus("Payment not active yet. Submit your order; we will arrange the deposit before any meeting."); }
 }
 
-async function renderTradePrice(el) {
-  const commodity = (el.getAttribute("data-commodity") || "cocoa").toLowerCase();
-  const country = el.getAttribute("data-country") || "NG";
+async function tradePriceStatic(commodity, country) {
+  /* Fully static fallback: read committed real data (no API needed). */
+  const base = document.querySelector("base[href]")?.getAttribute("href") || "";
+  const jget = async p => { try { const r = await fetch(base + p); return r.ok ? await r.json() : {}; } catch { return {}; } };
+  const [seed, crawled] = await Promise.all([
+    jget("data/trade/prices.json"),
+    jget("data/trade/crawled-" + commodity + ".json")
+  ]);
+  const crawledRows = Array.isArray(crawled?.results) ? crawled.results : [];
+  const seedRows = Array.isArray(seed?.prices) ? seed.prices : [];
+  const srcOn = id => seed?.sources?.[id]?.enabled !== false;
+  let rows = crawledRows.concat(seedRows)
+    .filter(r => r && r.price != null)
+    .filter(r => r.source !== "worldbank_pinksheet" || srcOn("worldbank_pinksheet"))
+    .filter(r => r.source !== "ngx" || srcOn("ngx"))
+    .filter(r => r.source !== "ice" || srcOn("ice"));
+  if (country) rows = rows.filter(r => (r.countryCode || "").toUpperCase() === country || (r.scope === "international" && !r.countryCode));
+  const countries = [...(Array.isArray(seed?.countries) ? seed.countries : [])]
+    .sort((a, b) => (a.code === "NG" ? -1 : b.code === "NG" ? 1 : a.name.localeCompare(b.name)));
+  return { rows, countries, note: seed?.note || null, snapshotNote: crawled?.note || null, snapshotAt: crawled?.fetchedAt || null };
+}
+
+function renderTradePriceRow(j, el) {
   const valEl = el.querySelector("[data-price-value]");
   const srcEl = el.querySelector("[data-price-src]");
   const unitEl = el.querySelector("[data-price-unit]");
   const noteEl = el.querySelector("[data-price-note]");
   const ctyEl = el.querySelector("[data-price-country]");
   const listEl = el.querySelector("[data-price-countries]");
-  try {
-    const r = await fetch("/api/trade/prices?commodity=" + encodeURIComponent(commodity) + "&country=" + encodeURIComponent(country));
-    const j = await r.json().catch(() => ({}));
-    const row = (j.rows || [])[0];
-    if (row && row.price != null) {
-      if (valEl) valEl.textContent = (row.currency ? row.currency + " " : "") + Number(row.price).toLocaleString("en-US", { maximumFractionDigits: 4 });
-      if (unitEl) unitEl.textContent = "per " + (row.unit || "kg") + (row.period ? " - " + row.period : "");
-      if (srcEl) srcEl.textContent = "source: " + (row.sourceName || row.source || "admin") + (row.fetchedAt ? " - " + new Date(row.fetchedAt).toLocaleDateString() : "");
-      if (noteEl) noteEl.textContent = row.license || "Genuine sourced value; verify before settlement.";
-    } else {
-      if (valEl) valEl.textContent = "Awaiting live feed";
-      if (srcEl) srcEl.textContent = "source: not connected";
-      if (noteEl) noteEl.textContent = j.note || "No price shown until a genuine source or admin entry is available.";
-    }
-    if (listEl && Array.isArray(j.countries)) {
-      listEl.innerHTML = "";
-      j.countries.slice(0, 12).forEach(c => { const li = document.createElement("li"); li.textContent = (c.code === "NG" ? "* " : "") + c.name; if (c.code === "NG") li.style.fontWeight = "700"; listEl.appendChild(li); });
-      if (ctyEl) { const ng = j.countries.find(c => c.code === "NG"); ctyEl.textContent = (ng ? ng.name : "Nigeria") + " (NG) - first"; }
-    }
-  } catch (err) {
+  const row = (j.rows || [])[0];
+  if (row && row.price != null) {
+    if (valEl) valEl.textContent = (row.currency ? row.currency + " " : "") + Number(row.price).toLocaleString("en-US", { maximumFractionDigits: 4 });
+    if (unitEl) unitEl.textContent = "per " + (row.unit || "kg").replace("$/", "") + (row.period ? " - " + row.period : "");
+    const snap = j.snapshotAt ? " - snapshot " + new Date(j.snapshotAt).toLocaleDateString() : (row.fetchedAt ? " - " + new Date(row.fetchedAt).toLocaleDateString() : "");
+    if (srcEl) srcEl.textContent = "source: " + (row.sourceName || row.source || "admin") + snap;
+    if (noteEl) noteEl.textContent = (row.scope === "international" ? "International benchmark; not a Nigeria/NGX-specific price. " : "") + (row.license || "Genuine sourced value; verify before settlement.") + (j.snapshotNote ? "" : "");
+  } else {
     if (valEl) valEl.textContent = "Awaiting live feed";
     if (srcEl) srcEl.textContent = "source: not connected";
-    if (noteEl) noteEl.textContent = "Price service not reachable yet; no invented number shown.";
+    if (noteEl) noteEl.textContent = j.note || "No price shown until a genuine source or admin entry is available.";
   }
+  if (listEl && Array.isArray(j.countries)) {
+    listEl.innerHTML = "";
+    j.countries.slice(0, 12).forEach(c => { const li = document.createElement("li"); li.textContent = (c.code === "NG" ? "* " : "") + c.name; if (c.code === "NG") li.style.fontWeight = "700"; listEl.appendChild(li); });
+    if (ctyEl) { const ng = j.countries.find(c => c.code === "NG"); ctyEl.textContent = (ng ? ng.name : "Nigeria") + " (NG) - first"; }
+  }
+}
+
+async function renderTradePrice(el) {
+  const commodity = (el.getAttribute("data-commodity") || "cocoa").toLowerCase();
+  const country = el.getAttribute("data-country") || "NG";
+  let j = null;
+  try {
+    const r = await fetch("/api/trade/prices?commodity=" + encodeURIComponent(commodity) + "&country=" + encodeURIComponent(country));
+    j = await r.json().catch(() => null);
+  } catch { j = null; }
+  if (!j || !(j.rows || []).length) {
+    const stat = await tradePriceStatic(commodity, country);
+    j = Object.assign({}, j || {}, stat, { rows: (j && j.rows && j.rows.length) ? j.rows : stat.rows });
+  }
+  renderTradePriceRow(j, el);
 }
 
 function tradeCocoaInit() {

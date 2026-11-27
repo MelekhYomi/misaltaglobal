@@ -1,0 +1,24 @@
+{
+  "fetchedAt": "2026-11-27T03:55:44.118Z",
+  "note": "Committed snapshot of a REAL crawl; not invented. Live refresh happens via /api/trade/crawl on Vercel + KV. Source data may lag; check licence.",
+  "source": "worldbank_pinksheet",
+  "results": [
+    {
+      "commodity": "cocoa",
+      "name": "Cocoa",
+      "price": 10.32051,
+      "currency": "USD",
+      "unit": "$/kg",
+      "period": "2024M12",
+      "country": null,
+      "countryCode": null,
+      "scope": "international",
+      "source": "worldbank_pinksheet",
+      "sourceName": "World Bank Pink Sheet (commodity prices, monthly)",
+      "sourceUrl": "https://thedocs.worldbank.org/en/doc/5d903e848db1d1b83e0ec8f744e55570-0350012021/related/CMO-Historical-Data-Monthly.xlsx",
+      "license": "World Bank: freely reusable with attribution; check current terms",
+      "fetchedAt": "2026-11-27T03:55:44.106Z"
+    }
+  ],
+  "seriesCount": 780
+}

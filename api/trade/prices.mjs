@@ -37,7 +37,16 @@ export default async function handler(req, res) {
   }
 
   const adminRows = ((await kvGet(K.prices(commodity))) || []).filter(r => r && r.price != null);
-  const crawledRows = ((await kvGet(K.crawled(commodity))) || []).filter(r => r && r.price != null);
+  let crawledAll = await kvGet(K.crawled(commodity));
+  if (!Array.isArray(crawledAll) || !crawledAll.length) {
+    // committed snapshot fallback (real crawl; no KV provisioned yet)
+    try {
+      const p = join(ROOT, "data", "trade", `crawled-${commodity}.json`);
+      const snap = JSON.parse(readFileSync(p, "utf8"));
+      crawledAll = Array.isArray(snap?.results) ? snap.results : (Array.isArray(snap) ? snap : []);
+    } catch { crawledAll = []; }
+  }
+  const crawledRows = (crawledAll || []).filter(r => r && r.price != null);
 
   let rows = [];
   if (sources.admin?.enabled) rows.push(...adminRows.map(r => ({ ...r, source: r.source || "admin" })));
