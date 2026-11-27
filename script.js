@@ -1200,7 +1200,70 @@ function tradeCocoaInit() {
   if (form && !form.dataset.tcWired) { form.dataset.tcWired = "1"; form.addEventListener("submit", tradeCocoaSubmit); }
   const pay = document.getElementById("ccPayDeposit");
   if (pay && !pay.dataset.tcWired) { pay.dataset.tcWired = "1"; pay.addEventListener("click", tradeCocoaPayDeposit); }
-  document.querySelectorAll("[data-trade-price]").forEach(el => { if (!el.dataset.tcPrice) { el.dataset.tcPrice = "1"; renderTradePrice(el); } });
+  document.querySelectorAll("[data-trade-price]").forEach(el => { if (!el.dataset.tcPrice) { el.dataset.tcPrice = "1"; renderTradePrice(el); } }); tickerInit();
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tradeCocoaInit); else tradeCocoaInit();
+/* TV-style scrolling ticker. Real data only; nothing invented. */
+async function renderTicker(el) {
+  const commodity = (el.getAttribute("data-commodity") || "cocoa").toLowerCase();
+  const country = el.getAttribute("data-country") || "NG";
+  const track = el.querySelector("[data-ticker-track]");
+  const bar = el.querySelector("[data-ticker-src]");
+  if (!track) return;
+
+  // same honest sources as renderTradePrice: API, then committed real snapshot
+  let j = null;
+  try {
+    const r = await fetch("/api/trade/prices?commodity=" + encodeURIComponent(commodity) + "&country=" + encodeURIComponent(country));
+    j = await r.json().catch(() => null);
+  } catch { j = null; }
+  if (!j || !(j.rows || []).length) {
+    const stat = await tradePriceStatic(commodity, country);
+    j = Object.assign({}, j || {}, stat, { rows: (j && j.rows && j.rows.length) ? j.rows : stat.rows });
+  }
+
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+  const items = [];
+
+  (j.rows || []).forEach(r => {
+    if (r.price == null) return;
+    const price = (r.currency ? r.currency + " " : "") + Number(r.price).toLocaleString("en-US", { maximumFractionDigits: 4 });
+    const meta = [("per " + (r.unit || "kg").replace("$/", "")), r.period, (r.scope === "international" ? "international benchmark" : (r.country || "")), (r.sourceName || r.source)].filter(Boolean).join(" · ");
+    const label = r.name || (commodity.charAt(0).toUpperCase() + commodity.slice(1));
+    items.push(`<span class="tx-ticker-item"><span class="tx-t-name">${esc(label)}</span><span class="tx-t-price">${esc(price)}</span><span class="tx-t-meta">${esc(meta)}</span></span>`);
+  });
+
+  // honest Nigeria-first country chip + worldwide list (no invented prices for those countries)
+  const countries = Array.isArray(j.countries) ? j.countries : [];
+  if (countries.length) {
+    items.push(`<span class="tx-ticker-item tx-t-country"><span class="tx-t-name">Nigeria (NG) first</span><span class="tx-t-meta">then worldwide · ${countries.length} countries tracked · per-country pricing from NGX (licensed) or admin · not invented</span></span>`);
+    countries.slice(0, 40).forEach(c => { if (c.code !== "NG") items.push(`<span class="tx-ticker-item tx-t-country"><span class="tx-t-name">${esc(c.name)}</span><span class="tx-t-meta">awaiting genuine price</span></span>`); });
+  }
+
+  if (!items.length) {
+    items.push(`<span class="tx-ticker-item"><span class="tx-t-name">${esc(commodity)}</span><span class="tx-t-price">Awaiting live feed</span><span class="tx-t-meta">no invented number · connect NGX / World Bank / ICE or admin</span></span>`);
+  }
+
+  const html = items.join("");
+  track.innerHTML = html + html; // duplicate for seamless loop (visual only; not extra data)
+
+  // scale speed to track length so it reads like TV regardless of item count
+  const speed = Math.max(14, Math.min(60, items.length * 3 + 10));
+  track.style.setProperty("--tx-ticker-speed", speed + "s");
+  if (bar) bar.textContent = "source: " + ((j.rows || [])[0]?.sourceName || (j.rows || [])[0]?.source || "not connected");
+}
+
+function tickerInit() {
+  document.querySelectorAll("[data-ticker]").forEach(el => {
+    if (el.dataset.tkWired) return;
+    el.dataset.tkWired = "1";
+    renderTicker(el);
+    const btn = el.querySelector("[data-ticker-toggle]");
+    if (btn) btn.addEventListener("click", () => {
+      const paused = el.classList.toggle("is-paused");
+      btn.setAttribute("aria-pressed", String(paused));
+      btn.textContent = paused ? "▶ Play" : "❚❚ Pause";
+    });
+  });
+}
