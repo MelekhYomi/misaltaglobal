@@ -1423,3 +1423,38 @@ footer.site-foot::before{content:"";position:absolute;left:0;right:0;top:-1px;he
 .a-links a{display:inline-block;margin:10px 10px 0 0;font-weight:600;color:var(--v-green);text-decoration:underline}
 @media(max-width:1024px){.blog-layout{grid-template-columns:1fr}.b-side{position:static}.post-list.small{grid-template-columns:1fr 1fr}}
 @media(max-width:700px){.post-list,.post-list.small,.author-grid{grid-template-columns:1fr}.post-card.big{flex-direction:column}.post-card.big .pc-img{min-height:0;aspect-ratio:16/10}}
+
+/* ===== Misalta Trade X - Trade Cocoa (additive) ===== */
+.tx-tradecocoa .container{max-width:1100px}
+.tx-cc-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:26px;margin-top:32px;align-items:start}
+.tx-cc-media{margin:0;border-radius:18px;overflow:hidden;border:1px solid #e0e8dd;background:#fff}
+.tx-cc-media img{width:100%;height:auto;display:block}
+.tx-cc-media figcaption{font-size:.78rem;color:#5c6b60;padding:10px 14px}
+.tx-cc-card h3{margin:10px 0 6px}
+.tx-cc-desc{color:#4a5a50;margin-bottom:14px}
+.tx-price{border:1px solid #d7e6da;background:#f3f8f0;border-radius:12px;padding:12px 14px;margin:12px 0}
+.tx-price-head{display:flex;justify-content:space-between;gap:8px;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:#4a6a52}
+.tx-price-src{color:#6b7b71}
+.tx-price-row{margin:8px 0;font-size:1.15rem}
+.tx-price-row strong{font-size:1.25rem;color:#1f7a3f}
+.tx-price-note{font-size:.8rem;color:#5c6b60;margin:4px 0 0}
+.tx-cc-points{list-style:none;padding:0;margin:12px 0 16px;font-size:.9rem;color:#33443a}
+.tx-cc-points li{padding:4px 0 4px 22px;position:relative}
+.tx-cc-points li::before{content:'';position:absolute;left:4px;top:12px;width:8px;height:8px;border-radius:50%;background:#1f7a3f}
+.tx-cc-form{margin-top:30px;border-top:1px solid #e0e8dd;padding-top:22px}
+.tx-step{border:1px solid #e0e8dd;border-radius:14px;margin:14px 0;padding:16px 18px 18px;background:#fff}
+.tx-step legend{font-weight:700;padding:0 8px;color:#1f7a3f;display:flex;align-items:center;gap:8px}
+.tx-step-n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#1f7a3f;color:#fff;font-size:.8rem}
+.tx-step .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tx-step .field{margin-bottom:10px}
+.tx-step .note{font-size:.78rem;color:#6b7b71;margin-top:3px;display:block}
+.tx-deposit-note{background:#fdf6e3;border:1px solid #f0e2b8;border-radius:10px;padding:12px 14px;font-size:.88rem;margin-bottom:12px}
+.tx-cc-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.tx-pw-card h3{margin:8px 0}
+.tx-pw-country{font-weight:700;color:#1f4030}
+.tx-pw-value{font-family:'Playfair Display',Georgia,serif;font-size:1.6rem;color:#1f7a3f;margin:8px 0 2px}
+.tx-pw-meta{font-size:.85rem;color:#5c6b60}
+.tx-pw-src{font-size:.78rem;color:#6b7b71;margin-top:6px}
+.tx-pw-countries{list-style:none;padding:0;margin:10px 0 0;columns:2;font-size:.82rem;color:#4a5a50}
+.tx-pw-countries li{padding:2px 0}
+@media(max-width:820px){.tx-cc-grid{grid-template-columns:1fr}.tx-step .row{grid-template-columns:1fr}}

@@ -1086,3 +1086,93 @@ if (courseTabs) {
 
 /* dummy social links (address not added yet): stay put instead of jumping to the top */
 document.addEventListener("click", e => { if (e.target.closest("[data-soc-dummy]")) e.preventDefault(); });
+
+/* ================= Misalta Trade X - Trade Cocoa (additive) ================= */
+function tradeCocoaStatus(msg) { const el = document.getElementById("ccFormStatus"); if (el) el.textContent = msg || ""; }
+
+function tradeCocoaFields(form) {
+  const d = new FormData(form);
+  return Object.fromEntries([...d.entries()].filter(([, v]) => v !== ""));
+}
+
+async function tradeCocoaSubmit(e) {
+  e.preventDefault();
+  const form = e.currentTarget;
+  const fields = tradeCocoaFields(form);
+  const btn = document.getElementById("ccSubmit");
+  tradeCocoaStatus("Submitting...");
+  if (btn) { btn.disabled = true; btn.dataset.label = btn.textContent; btn.textContent = "Sending."; }
+  try {
+    const r = await fetch("/api/trade/enquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(fields) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.ok) {
+      tradeCocoaStatus("Thank you. Your Trade Cocoa order is received" + (j.id ? " (" + j.id + ")" : "") + ". " + (j.message || "We will contact you; a deposit may be required before any meeting."));
+      form.reset(); return;
+    }
+    // backend not provisioned -> fall back to the site's normal email path (never lose the enquiry)
+    sendMail(form, "Misalta Trade X - Trade Cocoa", E.tradex || E.info, "Thank you. Your Trade Cocoa order is ready to send.");
+    tradeCocoaStatus("Backend not active yet - opening your email app with your order prepared instead.");
+  } catch (err) {
+    sendMail(form, "Misalta Trade X - Trade Cocoa", E.tradex || E.info, "Thank you. Your Trade Cocoa order is ready to send.");
+    tradeCocoaStatus("Backend not reachable - opening your email app with your order prepared instead.");
+  } finally { if (btn) { btn.disabled = false; btn.textContent = btn.dataset.label || "Submit Trade Cocoa order"; } }
+}
+
+async function tradeCocoaPayDeposit() {
+  const form = document.getElementById("tradeCocoaForm");
+  if (!form) return;
+  const f = tradeCocoaFields(form);
+  if (!f.Email) { tradeCocoaStatus("Enter your email first (step 2), then pay your deposit."); return; }
+  tradeCocoaStatus("Starting Paystack...");
+  try {
+    const r = await fetch("/api/trade/paystack/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: f.Email, name: f.Name || "", enquiryId: null, orderValueNGN: Number((f.StatedOrderValue || "").replace(/[^0-9.]/g, "")) || undefined, callbackUrl: location.origin + location.pathname + "#trade-cocoa" }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.ok && j.authorizationUrl) { window.location.href = j.authorizationUrl; return; }
+    tradeCocoaStatus("Payment not active yet: " + (j.error || "Paystack keys + backend are not configured") + ". Submit your order; we will arrange the deposit before any meeting.");
+  } catch (err) { tradeCocoaStatus("Payment not active yet. Submit your order; we will arrange the deposit before any meeting."); }
+}
+
+async function renderTradePrice(el) {
+  const commodity = (el.getAttribute("data-commodity") || "cocoa").toLowerCase();
+  const country = el.getAttribute("data-country") || "NG";
+  const valEl = el.querySelector("[data-price-value]");
+  const srcEl = el.querySelector("[data-price-src]");
+  const unitEl = el.querySelector("[data-price-unit]");
+  const noteEl = el.querySelector("[data-price-note]");
+  const ctyEl = el.querySelector("[data-price-country]");
+  const listEl = el.querySelector("[data-price-countries]");
+  try {
+    const r = await fetch("/api/trade/prices?commodity=" + encodeURIComponent(commodity) + "&country=" + encodeURIComponent(country));
+    const j = await r.json().catch(() => ({}));
+    const row = (j.rows || [])[0];
+    if (row && row.price != null) {
+      if (valEl) valEl.textContent = (row.currency ? row.currency + " " : "") + Number(row.price).toLocaleString("en-US", { maximumFractionDigits: 4 });
+      if (unitEl) unitEl.textContent = "per " + (row.unit || "kg") + (row.period ? " - " + row.period : "");
+      if (srcEl) srcEl.textContent = "source: " + (row.sourceName || row.source || "admin") + (row.fetchedAt ? " - " + new Date(row.fetchedAt).toLocaleDateString() : "");
+      if (noteEl) noteEl.textContent = row.license || "Genuine sourced value; verify before settlement.";
+    } else {
+      if (valEl) valEl.textContent = "Awaiting live feed";
+      if (srcEl) srcEl.textContent = "source: not connected";
+      if (noteEl) noteEl.textContent = j.note || "No price shown until a genuine source or admin entry is available.";
+    }
+    if (listEl && Array.isArray(j.countries)) {
+      listEl.innerHTML = "";
+      j.countries.slice(0, 12).forEach(c => { const li = document.createElement("li"); li.textContent = (c.code === "NG" ? "* " : "") + c.name; if (c.code === "NG") li.style.fontWeight = "700"; listEl.appendChild(li); });
+      if (ctyEl) { const ng = j.countries.find(c => c.code === "NG"); ctyEl.textContent = (ng ? ng.name : "Nigeria") + " (NG) - first"; }
+    }
+  } catch (err) {
+    if (valEl) valEl.textContent = "Awaiting live feed";
+    if (srcEl) srcEl.textContent = "source: not connected";
+    if (noteEl) noteEl.textContent = "Price service not reachable yet; no invented number shown.";
+  }
+}
+
+function tradeCocoaInit() {
+  const form = document.getElementById("tradeCocoaForm");
+  if (form && !form.dataset.tcWired) { form.dataset.tcWired = "1"; form.addEventListener("submit", tradeCocoaSubmit); }
+  const pay = document.getElementById("ccPayDeposit");
+  if (pay && !pay.dataset.tcWired) { pay.dataset.tcWired = "1"; pay.addEventListener("click", tradeCocoaPayDeposit); }
+  document.querySelectorAll("[data-trade-price]").forEach(el => { if (!el.dataset.tcPrice) { el.dataset.tcPrice = "1"; renderTradePrice(el); } });
+}
+
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tradeCocoaInit); else tradeCocoaInit();

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Misalta Trade X — Admin</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="../styles.css">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body class="v2 admin">
+<header class="adm-head">
+  <h1>Misalta Trade X · Admin</h1>
+  <p id="admStatus" class="adm-status">Not connected.</p>
+</header>
+
+<section class="adm-auth" id="admAuth">
+  <label>Admin token <input id="admToken" type="password" autocomplete="off" placeholder="ADMIN_TOKEN"></label>
+  <button id="admConnect" class="btn btn-green">Connect</button>
+</section>
+
+<main id="admMain" hidden>
+  <section class="adm-grid">
+    <div class="adm-col">
+      <h2>Collections</h2>
+      <p class="note">Pick a collection to view / edit. Prices shown are real stored values; nothing is auto-filled with invented numbers.</p>
+      <div class="adm-cols" id="admCollections"></div>
+    </div>
+    <div class="adm-col">
+      <h2>Editor</h2>
+      <div class="adm-editor-head">
+        <strong id="admKeyLabel">—</strong>
+        <button id="admReload" class="btn" type="button">Reload</button>
+        <button id="admSave" class="btn btn-green" type="button">Save</button>
+      </div>
+      <label>Commodity <input id="admCommodity" value="cocoa"></label>
+      <label>Key <input id="admKey" placeholder="(base / sub-key)"></label>
+      <textarea id="admJson" rows="18" spellcheck="false" placeholder='{ }'></textarea>
+      <p id="admMsg" class="adm-msg"></p>
+    </div>
+  </section>
+
+  <section class="adm-note">
+    <h2>How price sources work</h2>
+    <ul>
+      <li><strong>worldbank_pinksheet</strong> — free, licensed World Bank monthly international benchmark; crawled by <code>/api/trade/crawl</code>.</li>
+      <li><strong>ngx</strong> — Nigeria first; uses a licensed NGX/NAFEM endpoint (<code>NGX_API_URL</code>/<code>NGX_API_TOKEN</code>); never scraped; no-op if unconfigured.</li>
+      <li><strong>ice</strong> — licensed ICE futures; off by default; needs <code>ICE_API_URL</code>/<code>ICE_API_TOKEN</code>.</li>
+      <li><strong>admin</strong> — your own entered prices; toggle on/off.</li>
+      <li>Bloomberg/Reuters data requires a paid licence and is <strong>not</strong> scraped.</li>
+    </ul>
+    <p>Payment settings live in the <code>payment</code> collection: <code>{ "depositPercent": 10, "currency": "NGN", "minDepositKobo": 0, "fixedProofOfIntentKobo": 0 }</code>. The percentage needs your legal/finance confirmation. Paystack itself needs <code>PAYSTACK_SECRET_KEY</code> on the server.</p>
+    <p>Storage needs Vercel KV provisioned (<code>KV_REST_API_URL</code>/<code>KV_REST_API_TOKEN</code>); without it nothing persists and the API says so.</p>
+  </section>
+</main>
+
+<script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "commodity": "cocoa",
+  "name": "Cocoa",
+  "unit": "kg",
+  "currency": "USD",
+  "note": "No price is shown until a genuine source is connected or an admin enters one. Empty prices list = awaiting feed; numbers are never invented.",
+  "sources": {
+    "worldbank_pinksheet": { "enabled": true },
+    "ngx": { "enabled": true },
+    "ice": { "enabled": false },
+    "admin": { "enabled": true }
+  },
+  "settings": { "nigeriaFirst": true, "homeCountry": "NG" },
+  "countries": [
+    { "code": "NG", "name": "Nigeria", "currency": "NGN", "note": "Home market - listed first; NGX / NAFEM where licensed, plus admin-entered prices" },
+    { "code": "GH", "name": "Ghana", "currency": "GHS" },
+    { "code": "CI", "name": "Cote d'Ivoire", "currency": "XOF" },
+    { "code": "CM", "name": "Cameroon", "currency": "XAF" },
+    { "code": "US", "name": "United States", "currency": "USD" },
+    { "code": "GB", "name": "United Kingdom", "currency": "GBP" },
+    { "code": "NL", "name": "Netherlands", "currency": "EUR" },
+    { "code": "CH", "name": "Switzerland", "currency": "CHF" },
+    { "code": "SG", "name": "Singapore", "currency": "SGD" },
+    { "code": "AE", "name": "United Arab Emirates", "currency": "AED" }
+  ],
+  "prices": []
+}
