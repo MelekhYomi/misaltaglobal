@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -47,33 +47,70 @@
 
 <!-- 3 · What's in it for me? Start from what the visitor wants -->
 <!-- Misalta Trade X — Cocoa price watch (additive; Nigeria first; never invented numbers) -->
-<section class="mist tx-pricewatch" id="cocoa-price-watch"><div class="container">
-  <div class="split">
-    <div class="reveal l">
-      <span class="eyebrow">Misalta Trade X · Commodity price watch</span>
-      <h2 class="title">Cocoa prices — Nigeria first, worldwide after</h2>
-      <p class="lead">Live commodity intelligence for cocoa across countries, starting with Nigeria. Sourced from genuine feeds (NGX, World Bank, licensed markets) or admin-entered values — never invented. Nothing is shown until a real price is connected.</p>
-      <p style="margin-top:18px"><a class="btn btn-dark" href="trade-x.html#trade-cocoa">Trade Cocoa →</a></p>
-    </div>
-    <div class="tx-pw-card card reveal r" data-trade-price data-commodity="cocoa" data-country="NG">
-      <span class="status st-soon">Cocoa · Nigeria first</span>
-      <h3>Cocoa price watch</h3>
-      <div class="tx-pw-country" data-price-country>Nigeria (NG)</div>
-      <div class="tx-pw-value" data-price-value>Awaiting live feed</div>
-      <div class="tx-pw-meta" data-price-unit>per kg</div>
-      <div class="tx-pw-src" data-price-src>source: connecting…</div>
-      <p class="note" data-price-note>No price shown until a genuine source (NGX / World Bank / ICE, licensed) or an admin entry is available. We never display an invented number.</p>
-      <ul class="tx-pw-countries" data-price-countries aria-label="Countries"></ul>
-      
-      <div class="tx-ticker" data-ticker data-commodity="cocoa" data-country="NG" role="region" aria-label="Cocoa price ticker" tabindex="0">
-        <div class="tx-ticker-bar"><span>Live tape · Nigeria first · scrolling</span><span data-ticker-src>source: connecting…</span><button type="button" class="tx-ticker-btn" data-ticker-toggle aria-pressed="false">❚❚ Pause</button></div>
-        <div class="tx-ticker-viewport"><div class="tx-ticker-track" data-ticker-track></div></div>
-        <p class="tx-ticker-note">Genuine data only · international benchmark + admin/NGX · not invented · pause on hover</p>
+<!-- 3 Â· What's in it for me? Start from what the visitor wants -->
+<!-- Misalta Trade X â€” Cocoa commodity cost + quote (additive; Nigeria first; never invented numbers) -->
+<section class="mist tx-product-section" id="cocoa-price-watch"><div class="container">
+  <div class="tx-ticker" data-ticker data-commodity="cocoa" data-country="NG" role="region" aria-label="Cocoa price ticker" tabindex="0">
+    <div class="tx-ticker-bar"><span>Live tape Â· Nigeria first Â· scrolling</span><span data-ticker-src>source: connectingâ€¦</span><button type="button" class="tx-ticker-btn" data-ticker-toggle aria-pressed="false">âšâš Pause</button></div>
+    <div class="tx-ticker-viewport"><div class="tx-ticker-track" data-ticker-track></div></div>
+    <p class="tx-ticker-note">Genuine data only Â· international benchmark + admin/NGX Â· not invented Â· pause on hover</p>
+  </div>
+
+  <div class="tx-product-grid reveal">
+    <figure class="tx-product-media">
+      <img src="images/photos/photo_cocoa_warehouse-md.webp" alt="Cocoa beans ready for sale and shipment" width="900" height="600" loading="lazy">
+    </figure>
+    <div class="tx-product-info">
+      <span class="eyebrow">Commodity cost Â· Cocoa</span>
+      <h3 class="title">Nigerian Cocoa Beans (Grade 1 / Grade 2)</h3>
+      <div class="tx-price-big" data-trade-price data-commodity="cocoa" data-country="NG">
+        <span class="tx-price-val" data-price-value>Awaiting live feed</span>
+        <span class="tx-price-cur" data-price-unit>/ kg</span>
       </div>
-<p class="note" style="margin-top:10px"><a href="admin/index.html">Admin</a> manages sources &amp; prices.</p>
+      <p class="tx-price-note" data-price-note>No price shown until a genuine source (NGX / World Bank / ICE, licensed) or an admin entry is available. International benchmark â€” not a Nigeria-specific quote.</p>
+      <div class="tx-chip-row">
+        <span class="tx-chip"><b>Source:</b> <span data-price-src>connectingâ€¦</span></span>
+        <span class="tx-chip"><b>MOQ:</b> <span data-product-moq>TBC</span></span>
+        <span class="tx-chip"><b>Capacity:</b> <span data-product-capacity>TBC</span></span>
+        <span class="tx-chip"><b>Incoterms:</b> <span data-product-incoterms>FOB / CIF</span></span>
+        <span class="tx-chip"><b>Payment:</b> <span data-product-payment>Irrevocable L/C Â· CAD</span></span>
+      </div>
+      <table class="tx-specs">
+        <tr><td>Origin</td><td><span data-product-origin>Nigeria</span></td></tr>
+        <tr><td>Moisture</td><td><span data-product-moisture>TBC</span></td></tr>
+        <tr><td>Bean count</td><td><span data-product-beancount>TBC</span></td></tr>
+        <tr><td>Packaging</td><td><span data-product-packaging>TBC</span></td></tr>
+        <tr><td>Certifications</td><td><span data-product-certs>TBC</span></td></tr>
+      </table>
+      <div class="tx-product-acts">
+        <a class="btn btn-gold" href="#request-rfq">Request FOB / CIF Quote</a>
+        <a class="btn btn-ghost" href="contact.html">Download spec sheet â†’</a>
+      </div>
     </div>
   </div>
+
+  <!-- Quote form directly under the cost section -->
+  <div class="tx-rfq-wrap reveal" id="request-rfq">
+    <h3>Request for Quote (RFQ)</h3>
+    <p class="note">Tell us what you need and we'll come back with a firm FOB/CIF quote within two business days. Deposit may be required before any meeting.</p>
+    <form class="f tx-rfq-form reveal" id="rfqForm" novalidate>
+      <div class="tx-rfq-grid">
+        <div class="field"><label for="rfqQty">Quantity (MT) *</label><input id="rfqQty" name="Quantity" type="number" step="0.1" min="0" required placeholder="e.g. 25"></div>
+        <div class="field"><label for="rfqPort">Destination port *</label><input id="rfqPort" name="DestinationPort" list="rfqPorts" required placeholder="e.g. Lagos"><datalist id="rfqPorts"><option value="Lagos"><option value="Port Harcourt"><option value="Onne"><option value="Calabar"><option value="Warri"><option value="Apapa"><option value="Tin Can"><option value="Other"></datalist></div>
+        <div class="field"><label for="rfqIncoterm">Incoterm *</label><select id="rfqIncoterm" name="Incoterm" required><option value="">Selectâ€¦</option><option>FOB</option><option>CIF</option><option>EXW</option><option>CFR</option><option>DDP</option></select></div>
+        <div class="field"><label for="rfqEmail">Company email *</label><input id="rfqEmail" name="Email" type="email" autocomplete="email" required placeholder="you@company.com"></div>
+        <div class="field"><label for="rfqName">Contact name</label><input id="rfqName" name="Name" autocomplete="name" placeholder="Your name"></div>
+      </div>
+      <div class="tx-rfq-actions">
+        <button class="btn btn-gold" type="submit" id="rfqSubmit">Submit RFQ</button>
+        <button class="btn" type="button" id="rfqClear">Clear</button>
+      </div>
+      <p class="note" id="rfqStatus" role="status" aria-live="polite"></p>
+    </form>
+    <p class="note center" style="margin-top:12px">Submission is not a binding contract. Where no backend is provisioned, we fall back to your email app; no data is stored by us in that mode.</p>
+  </div>
 </div></section>
+
 
 <section id="start"><div class="container">
   <div class="sec-head reveal"><span class="eyebrow">Get started</span><h2 class="title">What Would You Like to Do?</h2><p class="lead">Pick what you need. We'll take you to the right Misalta business and the quickest way to begin.</p></div>

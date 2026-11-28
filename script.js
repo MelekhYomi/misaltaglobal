@@ -1267,3 +1267,44 @@ function tickerInit() {
     });
   });
 }
+/* ===== Misalta Trade X â€” inline RFQ form (under commodity cost section) ===== */
+function rfqStatus(msg) { const el = document.getElementById("rfqStatus"); if (el) el.textContent = msg || ""; }
+
+function rfqFields(form) {
+  const d = new FormData(form);
+  return Object.fromEntries([...d.entries()].filter(([, v]) => v !== ""));
+}
+
+async function rfqSubmit(e) {
+  e.preventDefault();
+  const form = e.currentTarget;
+  const fields = rfqFields(form);
+  if (!fields.Email) { rfqStatus("Please enter your company email first."); return; }
+  if (!fields.Name || fields.Name.trim() === "") fields.Name = "RFQ enquiry";
+  // map commodity/country for the enquiry backend
+  fields.Commodity = fields.Commodity || "Cocoa";
+  fields.Country = fields.Country || "NG";
+  const btn = document.getElementById("rfqSubmit");
+  rfqStatus("Submitting...");
+  if (btn) { btn.disabled = true; btn.dataset.label = btn.textContent; btn.textContent = "Sending."; }
+  try {
+    const r = await fetch("/api/trade/enquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(fields) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.ok) {
+      rfqStatus("Thank you. Your RFQ is received" + (j.id ? " (" + j.id + ")" : "") + ". " + (j.message || "We will contact you with a firm FOB/CIF quote within two business days. A deposit may be required before any meeting."));
+      form.reset(); return;
+    }
+    sendMail(form, "Misalta Trade X - RFQ Cocoa", E.tradex || E.info, "Thank you. Your Request for Quote is ready to send.");
+    rfqStatus("Backend not active yet - opening your email app with your RFQ prepared instead.");
+  } catch (err) {
+    sendMail(form, "Misalta Trade X - RFQ Cocoa", E.tradex || E.info, "Thank you. Your Request for Quote is ready to send.");
+    rfqStatus("Backend not reachable - opening your email app with your RFQ prepared instead.");
+  } finally { if (btn) { btn.disabled = false; btn.textContent = btn.dataset.label || "Submit RFQ"; } }
+}
+
+function rfqInit() {
+  const form = document.getElementById("rfqForm");
+  if (form && !form.dataset.rfqWired) { form.dataset.rfqWired = "1"; form.addEventListener("submit", rfqSubmit); }
+}
+
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", rfqInit); else rfqInit();
